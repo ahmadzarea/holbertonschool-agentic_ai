@@ -4,6 +4,14 @@
 			"type": "stdio",
 			"command": "/usr/bin/env",
 			"args": ["node", "/Users/ahmadzarea/Downloads/holbertonschool-agentic_ai/agentic-ai/04_mcp/agentic-opc-tp4/mcp_server.js"]
+		},
+		"sentinel": {
+			"type": "stdio",
+			"command": "/usr/bin/env",
+			"args": ["node", "agentic-ai/05_sentinel/mcp_server.js"],
+			"env": {
+				"GITHUB_TOKEN": "mock-github-token"
+			}
 		}
 	}
 }
