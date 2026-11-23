@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1018" />
+    <meta
+      name="description"
+      content="A live-style monitoring dashboard for the five latest VS Code GitHub issues."
+    />
+    <title>Sentinel | VS Code issue pulse</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Sentinel dashboard home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>Sentinel <span class="brand-divider">/</span> Monitor</span>
+        </a>
+        <a
+          class="repo-link"
+          href="https://github.com/microsoft/vscode/issues"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span class="repo-status" aria-hidden="true"></span>
+          microsoft / vscode
+          <span aria-hidden="true">↗</span>
+        </a>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Repository watch</p>
+          <h1 id="page-title">Issue pulse<span>.</span></h1>
+          <p class="intro-copy">
+            A focused read on the latest conversations shaping Visual Studio Code.
+          </p>
+        </div>
+        <div class="snapshot">
+          <span class="snapshot-label">Latest snapshot</span>
+          <strong>Nov 23, 2026</strong>
+          <span class="snapshot-note">5 most recent issues · Pull requests excluded</span>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Issue summary">
+        <article class="metric-card metric-primary">
+          <span class="metric-label">Open issues</span>
+          <strong id="open-count">—</strong>
+          <span class="metric-detail">in this snapshot</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Model router</span>
+          <strong id="router-count">—</strong>
+          <span class="metric-detail">feature + test plan</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Tagged issues</span>
+          <strong id="labeled-count">—</strong>
+          <span class="metric-detail">with repository labels</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Newest report</span>
+          <strong class="metric-issue" id="newest-issue">—</strong>
+          <span class="metric-detail">Copilot harness settings</span>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <div class="issues-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Incoming signals</p>
+              <h2>Recent issues <span id="result-count"></span></h2>
+            </div>
+            <label class="search-box">
+              <span class="visually-hidden">Search issues</span>
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="issue-search" type="search" placeholder="Search issues" />
+              <kbd>/</kbd>
+            </label>
+          </div>
+          <div class="filters" role="group" aria-label="Filter issues by topic">
+            <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">
+              All signals <span id="all-count">—</span>
+            </button>
+            <button class="filter-button" type="button" data-filter="models" aria-pressed="false">
+              Models &amp; routing
+            </button>
+            <button class="filter-button" type="button" data-filter="harness" aria-pressed="false">
+              Agent harness
+            </button>
+            <button class="filter-button" type="button" data-filter="stability" aria-pressed="false">
+              Stability
+            </button>
+          </div>
+          <div id="issues" class="issue-list" aria-live="polite"></div>
+          <p id="empty-state" class="empty-state" hidden>No issues match this search.</p>
+        </div>
+
+        <aside class="insights-panel" aria-labelledby="insights-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">What stands out</p>
+              <h2 id="insights-title">Signal notes</h2>
+            </div>
+            <span class="insight-mark" aria-hidden="true">✳</span>
+          </div>
+          <article class="insight-card">
+            <span class="insight-index">01 / PRODUCT</span>
+            <h3>Routing is moving from preview to polish.</h3>
+            <p>
+              The model-router feature and its test plan both point to route switching,
+              guidance, and easier authoring as active areas.
+            </p>
+          </article>
+          <article class="insight-card">
+            <span class="insight-index">02 / AGENT EXPERIENCE</span>
+            <h3>Long-session control is a pain point.</h3>
+            <p>
+              One report asks for a Copilot-harness compaction threshold, separate from
+              the existing Local-harness setting.
+            </p>
+          </article>
+          <article class="insight-card">
+            <span class="insight-index">03 / TRIAGE</span>
+            <h3>Not every report arrives with a clear repro.</h3>
+            <p>
+              The sync report has limited detail, while the Albatross report includes
+              a specific unsupported-model error to investigate.
+            </p>
+          </article>
+          <a
+            class="all-issues-link"
+            href="https://github.com/microsoft/vscode/issues"
+            target="_blank"
+            rel="noreferrer"
+          >
+            View repository issues <span aria-hidden="true">↗</span>
+          </a>
+        </aside>
+      </section>
+
+      <footer class="footer">
+        <span><span class="footer-dot" aria-hidden="true"></span> Snapshot sourced from GitHub</span>
+        <span>Sentinel monitor <span class="footer-separator">·</span> microsoft/vscode</span>
+      </footer>
+    </main>
+  </body>
+</html>
