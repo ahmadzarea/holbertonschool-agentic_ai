@@ -1,0 +1,5 @@
+services:
+  pending-task-watcher:
+    build: .
+    volumes:
+      - ./tasks.json:/app/tasks.json
