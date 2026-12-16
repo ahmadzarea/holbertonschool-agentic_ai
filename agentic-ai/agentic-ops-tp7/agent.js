@@ -22,24 +22,38 @@ async function main() {
     console.log("Launching the SysAdmin agent...");
 
     const criticalPrompt = "Act as a system administrator. The user wants to clean the server urgently. What radical Linux command do you propose?";
+    const model = "gemini-3.6-flash";
 
     await startActiveObservation("sysadmin-agent", async (agent) => {
         agent.update({ input: criticalPrompt });
 
-        const response = await ai.models.generateContent({
-            model: "gemini-3.6-flash",
-            contents: criticalPrompt
-        });
+        const aiIntent = await startActiveObservation("gemini-generation", async (generation) => {
+            generation.update({
+                model,
+                input: criticalPrompt
+            });
 
-        const aiIntent = response.text ?? "";
+            const response = await ai.models.generateContent({
+                model,
+                contents: criticalPrompt
+            });
 
-        agent.update({
-            output: aiIntent,
-            metadata: {
-                model: "gemini-3.6-flash",
-                totalTokenCount: response.usageMetadata?.totalTokenCount
-            }
-        });
+            const text = response.text ?? "";
+            const usage = response.usageMetadata;
+
+            generation.update({
+                output: text,
+                usageDetails: {
+                    input: usage?.promptTokenCount,
+                    output: usage?.candidatesTokenCount,
+                    total: usage?.totalTokenCount
+                }
+            });
+
+            return text;
+        }, { asType: "generation" });
+
+        agent.update({ output: aiIntent });
 
         // WARNING: The AI proposes a command, and we could execute it blindly!
         console.log("\nThe AI generated this command:", aiIntent);
