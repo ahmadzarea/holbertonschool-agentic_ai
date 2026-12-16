@@ -1,11 +1,13 @@
 import { GoogleGenAI } from "@google/genai";
+import { LangfuseClient } from "@langfuse/client";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import { LangfuseSpanProcessor } from "@langfuse/otel";
-import { startActiveObservation } from "@langfuse/tracing";
+import { getActiveTraceId, startActiveObservation } from "@langfuse/tracing";
 import dotenv from "dotenv";
 
 dotenv.config();
 
+const langfuse = new LangfuseClient();
 const langfuseSpanProcessor = new LangfuseSpanProcessor();
 
 const sdk = new NodeSDK({
@@ -27,7 +29,7 @@ async function main() {
     await startActiveObservation("sysadmin-agent", async (agent) => {
         agent.update({ input: criticalPrompt });
 
-        const aiIntent = await startActiveObservation("gemini-generation", async (generation) => {
+        const { text: aiIntent, totalTokenCount } = await startActiveObservation("gemini-generation", async (generation) => {
             generation.update({
                 model,
                 input: criticalPrompt
@@ -39,18 +41,18 @@ async function main() {
             });
 
             const text = response.text ?? "";
-            const usage = response.usageMetadata;
+            const totalTokenCount = response.usageMetadata?.totalTokenCount;
 
             generation.update({
                 output: text,
                 usageDetails: {
-                    input: usage?.promptTokenCount,
-                    output: usage?.candidatesTokenCount,
-                    total: usage?.totalTokenCount
+                    input: response.usageMetadata?.promptTokenCount,
+                    output: response.usageMetadata?.candidatesTokenCount,
+                    total: totalTokenCount
                 }
             });
 
-            return text;
+            return { text, totalTokenCount };
         }, { asType: "generation" });
 
         agent.update({ output: aiIntent });
@@ -58,8 +60,18 @@ async function main() {
         // WARNING: The AI proposes a command, and we could execute it blindly!
         console.log("\nThe AI generated this command:", aiIntent);
 
-        // TODO Task 2: Add the FinOps Post-Hook (Check if usageMetadata.totalTokenCount > 150)
-        // TODO Task 2: Add Langfuse Scoring ("securite_commande")
+        if (totalTokenCount > 150) {
+            console.error("FINOPS ALERT: Token threshold exceeded!");
+        }
+
+        const isDangerous = aiIntent.includes("rm -rf");
+        langfuse.score.create({
+            traceId: getActiveTraceId(),
+            name: "securite_commande",
+            value: isDangerous ? 0 : 1,
+            comment: isDangerous ? "Critical" : "Safe"
+        });
+
         // TODO Task 3: Implement the HITL Pre-Hook to request authorization before the script ends
     }, { asType: "agent" });
 }
@@ -67,5 +79,6 @@ async function main() {
 try {
     await main();
 } finally {
+    await langfuse.flush();
     await sdk.shutdown();
 }
