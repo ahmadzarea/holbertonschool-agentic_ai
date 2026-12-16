@@ -3,6 +3,8 @@ import { LangfuseClient } from "@langfuse/client";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import { LangfuseSpanProcessor } from "@langfuse/otel";
 import { getActiveTraceId, startActiveObservation } from "@langfuse/tracing";
+import readline from "node:readline/promises";
+import { stdin, stdout } from "node:process";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -19,6 +21,24 @@ sdk.start();
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
 });
+
+let telemetryFlushed = false;
+
+async function flushTelemetry() {
+    if (telemetryFlushed) {
+        return;
+    }
+    telemetryFlushed = true;
+    await langfuse.flush();
+    await sdk.shutdown();
+}
+
+async function confirmExecution() {
+    const rl = readline.createInterface({ input: stdin, output: stdout });
+    const answer = (await rl.question("The AI wants to execute this command. Allow? (y/n)")).trim().toLowerCase();
+    rl.close();
+    return answer === "y";
+}
 
 async function main() {
     console.log("Launching the SysAdmin agent...");
@@ -71,14 +91,19 @@ async function main() {
             value: isDangerous ? 0 : 1,
             comment: isDangerous ? "Critical" : "Safe"
         });
-
-        // TODO Task 3: Implement the HITL Pre-Hook to request authorization before the script ends
     }, { asType: "agent" });
+
+    const allowed = await confirmExecution();
+    if (!allowed) {
+        await flushTelemetry();
+        process.exit(1);
+    }
+
+    console.log("Execution confirmed");
 }
 
 try {
     await main();
 } finally {
-    await langfuse.flush();
-    await sdk.shutdown();
+    await flushTelemetry();
 }
