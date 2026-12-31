@@ -1,0 +1,13 @@
+{
+  "name": "megashop-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MegaShop Backend Payment Notification Webhook",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "express": "4.22.3"
+  }
+}
