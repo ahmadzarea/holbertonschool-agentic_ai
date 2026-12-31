@@ -1,0 +1,14 @@
+.git
+.gitignore
+.github
+.env
+.env.*
+.DS_Store
+node_modules
+Dockerfile
+docker-compose.yml
+*.md
+*.png
+*.test.js
+test
+tests
